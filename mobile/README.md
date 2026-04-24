@@ -3,7 +3,7 @@
 Cross-platform (iOS + Android) customer app for
 [www.besupply.be](https://www.besupply.be), built with
 [Expo](https://expo.dev) + React Native + TypeScript, talking directly to the
-Odoo eCommerce backend over JSON-RPC.
+Odoo eCommerce backend at `brusselsgifts.odoo.com` over JSON-RPC.
 
 ## Features
 
@@ -63,18 +63,21 @@ npm install
 
 ```json
 "extra": {
-  "odooUrl": "https://www.besupply.be",
-  "odooDb": "besupply"
+  "odooUrl": "https://brusselsgifts.odoo.com",
+  "odooDb": "brusselsgifts"
 }
 ```
 
-- `odooUrl` — the public URL of the Odoo instance.
-- `odooDb` — the database name used when calling
-  `/web/session/authenticate`. On single-DB Odoo installs this is usually
-  the same as the subdomain (e.g. `besupply`). Check with
-  `curl -s https://www.besupply.be/web/database/list -X POST \
-   -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","params":{}}'`
-  if you're unsure (only works if db listing isn't disabled).
+- `odooUrl` — the public URL of the Odoo instance. The app hits this
+  directly for JSON-RPC, so it must be the `*.odoo.com` host (not the
+  customer-facing `besupply.be` vanity domain, which doesn't necessarily
+  expose `/web/session/authenticate`).
+- `odooDb` — the database name. On Odoo SaaS (`*.odoo.com`) this is always
+  the subdomain, i.e. `brusselsgifts`.
+
+If you later map `brusselsgifts.odoo.com` onto `www.besupply.be` with full
+pass-through of `/web/*` routes, you can switch `odooUrl` back to
+`https://www.besupply.be`.
 
 ## Run locally
 
@@ -125,7 +128,9 @@ public website user. For this to work end-to-end you need:
      `/shop/cart/app_sync` controller.
 3. **CORS** — if your Odoo frontend serves on a different origin from the
    one the app calls, allow requests from the app. Most Odoo setups don't
-   need this because the app hits the same `www.besupply.be` host.
+   need this because mobile clients don't send a browser `Origin`. If you
+   put a proxy/CDN in front, make sure it forwards `Cookie` and `Set-Cookie`
+   so the session survives.
 
 ## Known limitations / next steps
 
